@@ -8,7 +8,7 @@ import {
   serverTimestamp,
   setDoc,
 } from "firebase/firestore";
-import { initializeBackLink } from "./backLink.js";
+import { initializeBackLink, goToReplacingThisPage } from "./backLink.js";
 import { searchBooks, getBookById } from "./master.js";
 
 const form = document.getElementById("reviewForm");
@@ -258,20 +258,10 @@ onAuthReady(async (user) => {
 });
 
 // ---------- Leave the page after saving ----------
-// backLink.js keeps a "pageTrail" of visited pages for the back arrow.
-// Remove Add Review from it, so Back from the new review goes to the page before (e.g. My Reviews).
+// Opens the new page and removes Add Review from the back-arrow trail,
+// so Back from the saved review skips the empty form.
 function leaveAddReview(url) {
-  try {
-    const here = window.location.pathname + window.location.search;
-    const trail = JSON.parse(sessionStorage.getItem("pageTrail")) ?? [];
-    if (trail[trail.length - 1] === here) {
-      trail.pop();
-      sessionStorage.setItem("pageTrail", JSON.stringify(trail));
-    }
-  } catch {
-    // Storage blocked: just go to the page
-  }
-  window.location.replace(url);
+  goToReplacingThisPage(url);
 }
 
 // ---------- Save ----------
@@ -325,16 +315,11 @@ form.addEventListener("submit", async (event) => {
       console.error("Could not update books document:", error);
     }
 
-    const urlParams = new URLSearchParams(window.location.search);
-    const paramBookId = urlParams.get("bookid") || urlParams.get("book");
-    if (paramBookId) {
-      leaveAddReview(`./book_info.html?bookid=${encodeURIComponent(bookId)}`);
-    } else {
-      // Open the review that was just saved, so the user sees it straight away
-      leaveAddReview(
-        `./review_detail.html?book=${encodeURIComponent(bookId)}&id=${encodeURIComponent(reviewRef.id)}`
-      );
-    }
+    // Open the review that was just saved (big card with Edit).
+    // Back from there goes to the page before Add Review (e.g. the book's Reviews page).
+    leaveAddReview(
+      `/html/review_detail.html?book=${encodeURIComponent(bookId)}&id=${encodeURIComponent(reviewRef.id)}`
+    );
   } catch (error) {
     console.error("Could not save review:", error);
     showMessage("Could not save your review. Please try again.", "danger");
