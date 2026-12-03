@@ -69,7 +69,7 @@ function renderList({ id, name, href, note, count, covers }) {
   // The 2x2 picture: a cover where we have one, a plain square where we don't
   const grid = card.querySelector(".list-covers");
   for (let i = 0; i < 4; i++) {
-    if (covers[i]) {
+    if (covers[i]?.length) {
       const image = document.createElement("img");
       image.className = "w-100 h-100";
       setBookCover(image, covers[i], name);

@@ -10,7 +10,6 @@
     <script type="module" src="/src/main.js"></script>
     <script type="module" src="/src/backLink.js"></script>
     <script type="module" src="/src/lists.js"></script>
-        <link rel="stylesheet" href="/styles/style.css" />
   </head>
 
   <body>
@@ -59,11 +58,14 @@
           </div>
 
           <!-- 4 cells of book cover -->
-          <div class="list-covers d-grid flex-shrink-0 overflow-hidden rounded-2" style="grid-template-columns: 1fr 1fr; width: 88px; height: 112px"></div>
+          <div class="list-covers d-grid flex-shrink-0 overflow-hidden rounded-2" style="grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr; width: 88px; height: 112px"></div>
         </div>
       </template>
     </main>
 
     <site-navbar></site-navbar>
+
+    <!-- The shared palette. It is the LAST thing on the page, so it always wins over Bootstrap. -->
+    <link rel="stylesheet" href="/styles/style.css" />
   </body>
 </html>

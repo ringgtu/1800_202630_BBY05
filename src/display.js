@@ -118,6 +118,16 @@ async function toggleFavorite(heart, bookID) {
   }
 }
 
+function renderTags(tagBox, book) {
+  tagBox.querySelectorAll(".badge").forEach((badge) => badge.remove());
+  getTags(book).forEach((tag) => {
+    const badge = document.createElement("span");
+    badge.className = "badge rounded-pill bg-secondary-subtle text-body fw-normal fs-6 px-3 py-2";
+    badge.textContent = tag;
+    tagBox.append(badge);
+  });
+}
+
 function renderBook(book) {
   const info = book.volumeInfo;
   const card = template.content.firstElementChild.cloneNode(true);
@@ -139,14 +149,12 @@ function renderBook(book) {
     card.querySelector(".book-desc").textContent =
     text.length > 150 ? text.slice(0, 150) + "…" : text;
 
-    // Tags: remove the placeholder
+    // Tags: render immediately from search data, then enrich from the full volume endpoint (same as lists)
     const tagBox = card.querySelector(".book-tags");
-    getTags(book, genres).forEach((tag) => { 
-    const badge = document.createElement("span");
-    badge.className = "badge rounded-pill bg-secondary-subtle text-body fw-normal fs-6 px-3 py-2";
-    badge.textContent = tag; // CHANGED
-    tagBox.append(badge);
-  });
+    renderTags(tagBox, book);
+    getBookById(book.id)
+      .then((fullBook) => renderTags(tagBox, fullBook))
+      .catch(() => {});
 
     setupHeart(card, book.id);
 
